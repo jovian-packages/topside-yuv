@@ -26,6 +26,6 @@ The suite uses POSI memory and opens no windows. It checks the five routed forma
 
 # CI
 
-[tests.yml](../../.github/workflows/tests.yml) runs PHP 8.4, 8.5 and 8.6 on Ubuntu 24.04. Its system libyuv 1883 is below the extension's minimum of 1904. Build revision 1993 from the same commit as the native extension workflow, configure YUV with `--with-yuv` and POSI with `--enable-posi`. Verify both 0.12.x modules and the library version before installing Composer dependencies.
+[tests.yml](../../.github/workflows/tests.yml) runs three jobs: Sequoia, Noble Arm64 and Noble x86. Each runs PHP 8.4, 8.5 and 8.6, NTS and ZTS, through `.github/scripts/cells.sh` on macOS and `.github/scripts/linux-cells.sh` in an `ubuntu:noble` container. Sequoia runs on the runner the variable `RUNNER_MACOS_15` names. Pull requests, and every run while the variable is unset, use GitHub's own. The extensions come from php-io-extensions/tap on macOS and from the php-io-extensions apt repository on Noble. The apt repository carries libyuv 1904, as Ubuntu 24.04's own 1883 is too old; the library version is checked. A skipped test fails its PHP. Every PHP runs even after one fails.
 
-The three jobs check the exact commit on pushes to main. They skip setup and tests only after confirming the latest default-branch push run for that commit succeeded. Unknown results run fresh tests. Pull requests and manual dispatches run all three versions. Tags skip this workflow.
+A push to main reuses the latest default-branch push result only when that run succeeded at the exact commit. Pull requests and manual dispatches always run fresh tests. Superseded runs are cancelled by event and ref. Tags do not trigger this workflow.
